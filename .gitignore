@@ -1,0 +1,19 @@
+# Tavern Rush — do not publish these to the public repo.
+# (The repo is the game + realm + web build only.)
+
+# Gno toolchain: hundreds of MB of binaries + full source, re-downloadable.
+toolchain/
+
+# Python venv for the Playwright verification script.
+venv/
+
+# Scratch copy of the Godot project used for the Godot 4.3 export
+# (canonical project is tavern-rush/, targeting 4.7.2).
+tavern-rush-43/
+
+# Extracted template reference files for the custom HTML shell.
+web-shell/
+
+# Godot editor metadata (regenerated on open).
+tavern-rush/.godot/
+tavern-rush-43/.godot/

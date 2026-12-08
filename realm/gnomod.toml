@@ -1,0 +1,9 @@
+module = "gno.land/r/g1m6ww6vghwrxp52pv2dpszfktvx9nhu2wxyenwk/tavernrush"
+gno = "0.9"
+
+# Deploy: replace "your-g1-address" with your real g1 address before
+# publishing, e.g.:
+#   sed -i 's/your-g1-address/<YOUR_G1_ADDRESS>/' gnomod.toml
+# and use the same path in the gnokey addpkg -pkgpath flag. The game page
+# (web/index.html) has the same placeholder in TAVERN_REALM — update it
+# there too.
