@@ -1,8 +1,31 @@
 # Tavern Rush — Submit Checklist (main session)
 
 Deadline: **18 Dec 2026 08:00 WIB** (01:00 UTC). DoraHacks account:
-**hacker9280** (Google gemmahadi@gmail.com, session saved). Everything below
-is still to do — nothing here has been deployed, pushed, or submitted.
+**hacker9280** (Google gemmahadi@gmail.com, session saved).
+
+## 0. What is already done (8 Dec 2026, build session)
+
+- Repo **public and pushed**: https://github.com/Gemmahadi/tavern-rush
+  (main `a62bbb5f`; 32 files: game + realm + web build + deploy tooling).
+- Realm `realm/tavernrush.gno` — 6/6 `gno test` pass, `gno fmt` clean.
+- Web build `web/` — full 60s Playwright playthrough verified with the
+  **real** realm path in the submit command (score 190), zero page errors.
+- Deployer key `tavern` created (testnet only):
+  `g1m6ww6vghwrxp52pv2dpszfktvx9nhu2wxyenwk` — wired into
+  `realm/gnomod.toml`, `realm/tavernrush.gno`, `tavern-rush/shell.html`,
+  `web/index.html`. Mnemonic + key password are kept privately, NOT in
+  the repo. **Do not create a second key** — the realm path is bound to
+  this address.
+- Deploy pipeline proven except the last mile: unsigned `addpkg` tx
+  builds offline, `gnokey sign` works, `gnokey query` reaches Onyx
+  through `rpc-proxy.py` (needed: gnokey dials TCP directly, ignoring
+  the egress proxy; the public RPC also only answers URI-style GETs).
+- Demo gameplay segment recorded: `demo-gameplay.webm` (81s, score 350)
+  + full assembly plan in `DEMO-VIDEO.md`.
+- **Still to do:** fund the key (step 1) → deploy (step 2, one command:
+  `./deploy.sh`) → point-check the game (step 3) → host the game
+  (step 4) → final video assembly (step 6) → submit on DoraHacks
+  (step 7). Step 5 (public repo) is DONE.
 
 ## 0. What is already built and verified (29 Nov 2026)
 
@@ -17,24 +40,35 @@ is still to do — nothing here has been deployed, pushed, or submitted.
 
 ## 1. Wallet + faucet (Adi, ~10 min)
 
-- [ ] Create a key (on Adi's machine, or any machine with `gnokey`):
-  `toolchain/bin/gnokey add tavern` — **write down the mnemonic, keep it
-  private**. Get the address: `toolchain/bin/gnokey query <address>` or
-  `gnokey list`.
-- [ ] Fund it: https://faucet.gno.land — paste the `g1…` address, pick
-  **Onyx testnet**, submit.
-- [ ] Confirm: `toolchain/bin/gnokey query bank/balances/<g1addr> -remote https://rpc.latest.testnets.gno.land:443`
-  (needs > 0 ugnot; deploy costs gas + a storage deposit).
+- [x] Key created 8 Dec 2026 (build session): `tavern` →
+  `g1m6ww6vghwrxp52pv2dpszfktvx9nhu2wxyenwk`. Mnemonic + password are
+  kept privately by the build session, NOT in the repo.
+- [ ] Fund it: https://faucet.onyx.testnets.gno.land — paste the `g1…`
+  address, pick **Onyx testnet**, solve the hCaptcha, submit 100 GNOT.
+  (The faucet's API is `POST {jsonrpc:"2.0",method:"drip",
+  params:[address,"100000000ugnot"],meta:{captcha:<hcaptcha-token>}}` —
+  the token only comes from solving the captcha in a browser. The
+  build session could not complete this: outbound POSTs from the
+  sandbox are held for approval, and the captcha needs a browser.)
+- [ ] Confirm: `toolchain/bin/gnokey query bank/balances/<g1addr> -remote http://127.0.0.1:26657`
+  (with `rpc-proxy.py` running — see `deploy.sh`; it starts the proxy
+  itself). Needs > 0 ugnot; deploy costs gas + a storage deposit.
 
 ## 2. Deploy the realm to Onyx testnet (chain-id `onyx-1`)
 
-- [ ] In `realm/gnomod.toml`, replace `your-g1-address` with the real `g1…`
-  address (same string in `tavernrush.gno` doc comments is only a comment,
-  but update it too for consistency).
-- [ ] Deploy from `realm/`:
+- [x] `realm/gnomod.toml` already carries the real `g1…` address.
+- [ ] Run `./deploy.sh` (from this repo root; key `tavern` by default).
+  It starts `rpc-proxy.py` if needed, checks the balance, builds the
+  unsigned `addpkg` tx, signs it with the on-chain account
+  number/sequence, and broadcasts. It prompts for the key password.
+  If broadcast fails with a 502 (the public RPC hangs on JSON-RPC
+  POSTs and drops ~18KB GET URLs from behind an egress proxy), run the
+  same deploy from a machine with direct internet instead — the signed
+  tx is preserved and the command is printed by the script.
+  Manual equivalent (needs direct internet, no proxy):
   ```
   toolchain/bin/gnokey maketx addpkg \
-    -pkgpath "gno.land/r/<G1ADDR>/tavernrush" -pkgdir . \
+    -pkgpath "gno.land/r/<G1ADDR>/tavernrush" -pkgdir realm/ \
     -gas-fee 5000ugnot -gas-wanted 5000000 \
     -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 tavern
   ```
@@ -78,25 +112,22 @@ is still to do — nothing here has been deployed, pushed, or submitted.
 
 ## 5. Public repo
 
-- [ ] `git init` in `~/workspace/prize-runs/gnome-tavern/` (or push to an
-  existing repo) and push to **GitHub public**. `.gitignore` is already in
-  place — it excludes `toolchain/` (hundreds of MB), `venv/`,
-  `tavern-rush-43/` and `web-shell/`.
-- [ ] Check the repo on github.com in a logged-out window: README renders,
-  `realm/` + `tavern-rush/` + `web/` are all visible, no secrets
+- [x] **DONE 8 Dec 2026:** https://github.com/Gemmahadi/tavern-rush
+  (public, main `a62bbb5f`). README renders, `realm/` + `tavern-rush/` +
+  `web/` + `deploy.sh` + `rpc-proxy.py` all visible, no secrets
   (no mnemonics, no keystore, no passwords — none exist in this folder).
-- [ ] Repo URL to use in the submission: `https://github.com/Gemmahadi/tavern-rush`
-  (create it under Adi's account; adjust if the name differs).
+  Local git history and the GitHub API-made history have different SHAs
+  by design — **do not force-push**.
+- [ ] Re-check the repo page in a logged-out window before submitting.
 
 ## 6. Demo video (mandatory)
 
-- [ ] Record in a **real browser** (not headless): 60–90 seconds.
-  Suggested script: menu → start → catch a few mugs + one golden stein →
-  dodge a sour brew → game over → panel shows the score + copy the submit
-  command → run the `gnokey` command in a terminal (or show the Actions
-  tab) → reload the page, the score is on the live board.
-- [ ] Upload to YouTube **Unlisted** (channel Gemma Hadi, as with CatchLog).
-- [ ] Keep the raw recording until after judging (21 Dec).
+- [x] Gameplay segment recorded 8 Dec 2026: `demo-gameplay.webm` (81s,
+  full round, score 350) via `record-demo.py`. Full script + assembly
+  in `DEMO-VIDEO.md`.
+- [ ] After deploy, record the terminal + live-board segments (see
+  `DEMO-VIDEO.md`), assemble `tavern-rush-demo.mp4` (~60s), upload to
+  YouTube **Unlisted** (channel Gemma Hadi).
 
 ## 7. Submit on DoraHacks
 
